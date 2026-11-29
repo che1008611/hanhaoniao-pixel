@@ -1,0 +1,26 @@
+# 渲染产物
+out/
+render-output/
+*.mp4
+*.mov
+
+# 第三方引擎（未随仓库分发）
+src_from_user/hypit/
+
+# 依赖 / 缓存
+node_modules/
+__pycache__/
+*.py[cod]
+.cache/
+dist/
+build/
+*.log
+tmp/
+temp/
+
+# 密钥 / 系统
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

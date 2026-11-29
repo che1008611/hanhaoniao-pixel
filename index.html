@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>寒号鸟 · 山洞场景（像素重制预览）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0A1024; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #screen { height: 100vh; max-width: 100vw; aspect-ratio: 9 / 16; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #ui { position: fixed; left: 0; right: 0; bottom: 0; display: none; gap: 8px; padding: 8px; background: rgba(10,8,24,.8); font: 12px monospace; color: #8A87A8; }
+  #tl { flex: 1; }
+</style>
+</head>
+<body>
+<canvas id="screen" width="1080" height="1920"></canvas>
+<div id="ui">
+  <button id="play">▶</button>
+  <input id="tl" type="range" min="0" max="12" step="0.0333" value="0">
+  <span id="tc">00:00.0</span>
+  <button id="fs">⛶</button>
+</div>
+<script type="module">
+  const capture = new URLSearchParams(location.search).has('capture');
+  let mod;
+  try {
+    mod = await import('./src/engine.js');
+  } catch (e) {
+    console.error('[import]', e.message, e.stack);
+    document.title = 'IMPORT FAIL';
+    throw e;
+  }
+  const { renderAt, loadFont, TOTAL } = mod;
+  window.renderAt = renderAt;
+  window.TOTAL = TOTAL;
+  await loadFont();
+  console.log(`[hanhaoniao] ready, ${TOTAL}s preview`);
+  if (capture) {
+    window.ready = true;
+  } else {
+    document.getElementById('ui').style.display = 'flex';
+    let playing = true, t = 0, last = performance.now();
+    const tl = document.getElementById('tl'), tc = document.getElementById('tc'), btn = document.getElementById('play');
+    const draw = () => renderAt(t);
+    const loop = (now) => {
+      if (playing) {
+        t += (now - last) / 1000;
+        if (t >= TOTAL) t -= TOTAL;
+        tl.value = t; tc.textContent = t.toFixed(1) + 's';
+        draw();
+      }
+      last = now;
+      requestAnimationFrame(loop);
+    };
+    btn.onclick = () => { playing = !playing; btn.textContent = playing ? '⏸' : '▶'; };
+    tl.oninput = () => { t = +tl.value; tc.textContent = t.toFixed(1) + 's'; draw(); };
+    document.getElementById('fs').onclick = () => document.getElementById('screen').requestFullscreen();
+    draw();
+    requestAnimationFrame(loop);
+  }
+</script>
+</body>
+</html>
